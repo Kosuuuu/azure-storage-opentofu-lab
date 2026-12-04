@@ -1,5 +1,7 @@
 # Azure Blob Storage i OpenTofu
 
+[![Walidacja OpenTofu](https://github.com/Kosuuuu/azure-storage-opentofu-lab/actions/workflows/tofu-validate.yml/badge.svg?branch=main&event=push)](https://github.com/Kosuuuu/azure-storage-opentofu-lab/actions/workflows/tofu-validate.yml)
+
 Projekt uczelniany z kursu „Podstawy technologii chmurowych” na Politechnice
 Krakowskiej (Lab 3). W OpenTofu skonfigurowałem konto Azure Storage, prywatny
 kontener z plikami oraz dostęp przez SAS tylko do odczytu. Stan infrastruktury
