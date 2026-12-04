@@ -2,10 +2,10 @@
 
 [![Walidacja OpenTofu](https://github.com/Kosuuuu/azure-storage-opentofu-lab/actions/workflows/tofu-validate.yml/badge.svg?branch=main&event=push)](https://github.com/Kosuuuu/azure-storage-opentofu-lab/actions/workflows/tofu-validate.yml)
 
-Projekt uczelniany z kursu „Podstawy technologii chmurowych” na Politechnice
-Krakowskiej (Lab 3). W OpenTofu skonfigurowałem konto Azure Storage, prywatny
-kontener z plikami oraz dostęp przez SAS tylko do odczytu. Stan infrastruktury
-przechowywałem w osobnym kontenerze Azure Blob Storage.
+Lab 3 z kursu „Podstawy technologii chmurowych” na Politechnice Krakowskiej.
+W OpenTofu skonfigurowałem prywatny kontener z plikami i dostęp przez SAS tylko
+do odczytu. Stan infrastruktury przechowywałem w osobnym kontenerze Azure
+Blob Storage.
 
 ## Co definiuje konfiguracja
 
@@ -16,17 +16,18 @@ przechowywałem w osobnym kontenerze Azure Blob Storage.
 | Dostęp | Role RBAC na koncie magazynu i odczyt obiektów przez HTTPS za pomocą Account SAS |
 | Cykl życia | Przeniesienie do warstwy Cool po 7 dniach bez dostępu, do Cold po 14 dniach i usunięcie po 30 dniach od utworzenia |
 
-W publicznej wersji nazwy zasobów podaje się w konfiguracji lokalnej, a pliki
-testowe są w katalogu [`files/`](files/). Domyślna ważność SAS to jedna godzina.
+Nazwy zasobów podajesz w konfiguracji lokalnej. Przykładowe dane są w katalogu
+[`files/`](files/). Domyślnie SAS jest ważny przez godzinę.
 
 ## Weryfikacja z laboratorium
 
-Sprawdziłem blokadę zdalnego stanu, pobieranie pliku z prywatnego kontenera
-przez SAS i zgodność sum SHA-256 pobranego pliku z oryginałem.
+W labie sprawdziłem blokadę zdalnego stanu. Pobrałem plik z prywatnego kontenera
+przez SAS i potwierdziłem, że jego suma SHA-256 zgadza się z sumą oryginału.
 
 ## Walidacja lokalna
 
-Wymagany jest OpenTofu 1.13. W katalogu repozytorium można sprawdzić konfigurację
+GitHub Actions sprawdza formatowanie, pobiera providera AzureRM i uruchamia
+`tofu validate`. Te same polecenia możesz wykonać lokalnie w OpenTofu 1.13,
 bez logowania do Azure:
 
 ```bash
@@ -59,6 +60,6 @@ tofu init -reconfigure -backend-config=backend.local.hcl
 tofu plan
 ```
 
-Po wdrożeniu wartości wyjściowe z SAS służą do lokalnej weryfikacji pobrania.
+Po wdrożeniu możesz użyć adresu wyjściowego z SAS do sprawdzenia pobrania pliku.
 Stan, zapisane plany i adresy SAS mogą zawierać dane dostępowe. Przechowuj je
 poza publicznym repozytorium.
