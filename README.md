@@ -1,29 +1,62 @@
 # Azure Blob Storage i OpenTofu
 
-Projekt uczelniany z Azure i Infrastructure as Code. W OpenTofu
-skonfigurowałem konto Storage Account, prywatny kontener Blob Storage oraz
-dostęp do wybranych plików przez SAS z uprawnieniami tylko do odczytu.
+Projekt uczelniany z kursu „Podstawy technologii chmurowych” na Politechnice
+Krakowskiej (Lab 3). W OpenTofu skonfigurowałem konto Azure Storage, prywatny
+kontener z plikami oraz dostęp przez SAS tylko do odczytu. Stan infrastruktury
+przechowywałem w osobnym kontenerze Azure Blob Storage.
 
-## Zakres
+## Co definiuje konfiguracja
 
-| Obszar | Co zrobiłem |
+| Obszar | Szczegóły |
 | --- | --- |
-| Zasoby Azure | Utworzyłem prywatny kontener i umieściłem w nim trzy przykładowe pliki |
-| Stan infrastruktury | Skorzystałem ze zdalnego backendu OpenTofu w Azure Blob Storage i sprawdziłem blokadę stanu |
-| Dostęp | Skonfigurowałem przypisania ról RBAC i zweryfikowałem pobranie pliku przez SAS tylko do odczytu |
-| Utrzymanie danych | Skonfigurowałem politykę cyklu życia blobów i sprawdziłem operacje na wersjach zdalnego stanu |
+| Blob Storage | Storage Account typu StorageV2, prywatny kontener `shared-files` i trzy przykładowe pliki |
+| Zdalny stan | Backend `azurerm`, istniejący kontener stanu i uwierzytelnianie przez Microsoft Entra ID |
+| Dostęp | Role RBAC na koncie magazynu i odczyt obiektów przez HTTPS za pomocą Account SAS |
+| Cykl życia | Przeniesienie do warstwy Cool po 7 dniach bez dostępu, do Cold po 14 dniach i usunięcie po 30 dniach od utworzenia |
 
-Zdalny backend przechowuje stan OpenTofu. Oddzielny kontener przechowuje pliki
-udostępniane w ćwiczeniu. SAS określa zakres i czas dostępu do danych.
+W publicznej wersji nazwy zasobów podaje się w konfiguracji lokalnej, a pliki
+testowe są w katalogu [`files/`](files/). Domyślna ważność SAS to jedna godzina.
 
-## Jak sprawdziłem wynik
+## Weryfikacja z laboratorium
 
-- `tofu plan` pozwolił sprawdzić plan zmian.
-- Polecenia Azure CLI potwierdziły dostęp do zasobów Storage.
-- Porównałem sumę SHA-256 pobranego pliku z sumą oryginału.
-- Po zakończeniu ćwiczenia wysłałem repozytorium na zdalną gałąź `main`.
+Sprawdziłem blokadę zdalnego stanu, pobieranie pliku z prywatnego kontenera
+przez SAS i zgodność sum SHA-256 pobranego pliku z oryginałem.
 
-## Pliki konfiguracji
+## Walidacja lokalna
 
-W źródłowym labie konfiguracja została podzielona na backend, konto Storage,
-bloby, uprawnienia RBAC i wartości wyjściowe. To repozytorium zawiera opis wykonania ćwiczenia i jego weryfikacji.
+Wymagany jest OpenTofu 1.13. W katalogu repozytorium można sprawdzić konfigurację
+bez logowania do Azure:
+
+```bash
+tofu fmt -check -recursive
+tofu init -backend=false -input=false
+tofu validate
+```
+
+## Plan we własnej subskrypcji
+
+Przygotuj istniejącą grupę zasobów dla labu oraz konto Storage z kontenerem na
+stan. Tożsamość z Azure CLI potrzebuje dostępu do danych kontenera stanu oraz
+uprawnień do tworzenia zasobów i przypisywania ról w grupie labu.
+
+W PowerShellu:
+
+```powershell
+az login
+$env:ARM_SUBSCRIPTION_ID = (az account show --query id -o tsv)
+
+Copy-Item backend.example.hcl backend.local.hcl
+Copy-Item terraform.tfvars.example terraform.tfvars
+```
+
+W plikach lokalnych uzupełnij nazwy istniejącego backendu i grupy zasobów labu
+oraz wybierz globalnie unikalną nazwę nowego konta Storage. Następnie:
+
+```powershell
+tofu init -reconfigure -backend-config=backend.local.hcl
+tofu plan
+```
+
+Po wdrożeniu wartości wyjściowe z SAS służą do lokalnej weryfikacji pobrania.
+Stan, zapisane plany i adresy SAS mogą zawierać dane dostępowe. Przechowuj je
+poza publicznym repozytorium.
